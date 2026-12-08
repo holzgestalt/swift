@@ -559,6 +559,16 @@ function(_add_target_variant_link_flags)
     if("${LFLAGS_ARCH}" MATCHES "armv5|armv6|armv7|i686")
       list(APPEND link_libraries "atomic")
     endif()
+    # With Objective-C interop for the GNUstep runtime, every Swift object
+    # file registers its classes, protocols and selectors with libobjc2's
+    # __objc_load, so every library and executable links libobjc, not only
+    # swiftCore.  Otherwise linkers refuse the libraries (lld's
+    # --no-allow-shlib-undefined) and the executables, such as
+    # swift-backtrace.
+    if(SWIFT_STDLIB_ENABLE_OBJC_INTEROP)
+      find_library(SWIFT_GNUSTEP_OBJC_LIBRARY NAMES objc REQUIRED)
+      list(APPEND link_libraries "${SWIFT_GNUSTEP_OBJC_LIBRARY}")
+    endif()
   elseif("${LFLAGS_SDK}" STREQUAL "LINUX_STATIC")
     list(APPEND link_libraries "pthread" "dl")
   elseif("${LFLAGS_SDK}" STREQUAL "FREEBSD")
